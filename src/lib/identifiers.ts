@@ -1,17 +1,30 @@
 export type IdentifierType = 'phone' | 'upi';
 
-/** Accepts only: 10 digits, +91 + 10 digits, or 91 + 10 digits. Returns the 10-digit number; anything else is returned unchanged so validation rejects it. */
+/**
+ * Accepts: 10 digits, +91 + 10 digits, or 91 + 10 digits, optionally with
+ * spaces between digit groups (e.g. "98765 43210", "+91 98765 43210").
+ * Returns the bare 10-digit number; anything else is returned unchanged
+ * (apart from trimming) so validation rejects it.
+ */
 export function normalizePhone(input: string): string {
-  const cleaned = input.trim();
+  const trimmed = input.trim();
 
-  if (/^\+91\d{10}$/.test(cleaned)) {
-    return cleaned.slice(3);
-  }
-  if (/^91\d{10}$/.test(cleaned)) {
-    return cleaned.slice(2);
+  // Only treat as a phone-with-spaces if it is made up of digits, spaces and an optional leading "+".
+  // Letters or other symbols are left alone so validation can reject them.
+  if (!/^\+?[\d\s]+$/.test(trimmed)) {
+    return trimmed;
   }
 
-  return cleaned;
+  const compact = trimmed.replace(/\s+/g, '');
+
+  if (/^\+91\d{10}$/.test(compact)) {
+    return compact.slice(3);
+  }
+  if (/^91\d{10}$/.test(compact)) {
+    return compact.slice(2);
+  }
+
+  return compact;
 }
 
 export function normalizeUpi(input: string): string {
