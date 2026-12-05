@@ -7,7 +7,8 @@ type SubmitState = 'idle' | 'submitting' | 'success' | 'error';
 type IdentifierMode = 'phone' | 'upi' | 'qr';
 
 const FRAUD_TYPES: FraudType[] = ['fake_product', 'payment_scam', 'phishing', 'impersonation', 'other'];
-const MIN_DESCRIPTION_LENGTH = 50;
+const MIN_DESCRIPTION_LENGTH = 30;
+const MAX_DESCRIPTION_LENGTH = 100;
 const MAX_FILES = 5;
 const MAX_SIZE_MB = 5;
 const MAX_SIZE_BYTES = MAX_SIZE_MB * 1024 * 1024;
@@ -110,6 +111,11 @@ export function ReportForm() {
     if (trimmedDescription.length < MIN_DESCRIPTION_LENGTH) {
       setDescriptionError(
         `Please enter at least ${MIN_DESCRIPTION_LENGTH} characters (${trimmedDescription.length}/${MIN_DESCRIPTION_LENGTH}).`
+      );
+      hasError = true;
+    } else if (trimmedDescription.length > MAX_DESCRIPTION_LENGTH) {
+      setDescriptionError(
+        `Description must be at most ${MAX_DESCRIPTION_LENGTH} characters (${trimmedDescription.length}/${MAX_DESCRIPTION_LENGTH}).`
       );
       hasError = true;
     } else {
@@ -306,6 +312,7 @@ export function ReportForm() {
                   }}
                   placeholder="Describe the fraudulent activity..."
                   required
+                  maxLength={MAX_DESCRIPTION_LENGTH}
                   rows={4}
                   aria-invalid={!!descriptionError}
                   aria-describedby={descriptionError ? 'report-description-error' : 'report-description-hint'}
@@ -322,17 +329,19 @@ export function ReportForm() {
                     </p>
                   ) : (
                     <p id="report-description-hint" className="text-xs text-slate-500">
-                      Minimum {MIN_DESCRIPTION_LENGTH} characters
+                      {MIN_DESCRIPTION_LENGTH}–{MAX_DESCRIPTION_LENGTH} characters
                     </p>
                   )}
                   <span
                     className={`text-xs tabular-nums flex-shrink-0 ${
-                      description.trim().length >= MIN_DESCRIPTION_LENGTH
-                        ? 'text-emerald-600 font-medium'
-                        : 'text-slate-400'
+                      description.trim().length > MAX_DESCRIPTION_LENGTH
+                        ? 'text-red-600 font-medium'
+                        : description.trim().length >= MIN_DESCRIPTION_LENGTH
+                          ? 'text-emerald-600 font-medium'
+                          : 'text-slate-400'
                     }`}
                   >
-                    {description.trim().length}/{MIN_DESCRIPTION_LENGTH}
+                    {description.trim().length}/{MAX_DESCRIPTION_LENGTH}
                   </span>
                 </div>
               </div>
